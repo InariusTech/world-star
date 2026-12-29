@@ -24,6 +24,15 @@
         if (!ok(await sb.rpc("is_admin"))) { await sb.auth.signOut(); fail("This account is not an admin"); }
       },
       async signOut() { await sb.auth.signOut(); },
+      async changeLogin(current, change) {
+        const { user } = ok(await sb.auth.getUser());
+        const { error } = await sb.auth.signInWithPassword({ email: user.email, password: current });
+        if (error) fail("Your current password is wrong");
+        ok(await sb.auth.updateUser(change, { emailRedirectTo: location.href.split("#")[0] }));
+      },
+      async sendReset(email) { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] })); },
+      onRecovery(run) { sb.auth.onAuthStateChange(event => { if (event === "PASSWORD_RECOVERY") run(); }); },
+      async setPassword(password) { ok(await sb.auth.updateUser({ password })); },
       async orders() {
         ok(await sb.rpc("expire_orders"));
         return ok(await sb.from("orders").select("*, order_log(status, at)").order("created_at", { ascending: false }).limit(200));

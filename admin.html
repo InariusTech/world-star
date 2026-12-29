@@ -18,6 +18,11 @@
     <label>Email<input name="email" type="email" required autocomplete="username"></label>
     <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
     <button class="btn">Sign in</button>
+    <button type="button" id="forgot">Forgot password</button>
+  </form>
+  <form id="recover" hidden>
+    <label>New password, at least 8 characters<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <button class="btn">Save new password</button>
   </form>
   <div id="panel" hidden>
     <div class="tabs">
@@ -44,6 +49,20 @@
         <label>Hours before an unpaid order expires<input name="expiry_hours" type="number" min="1" max="72" required></label>
         <button class="btn">Save settings</button>
       </form>
+      <h3>Your login</h3>
+      <p id="loginDemo" hidden>You can change your email and password after the site goes live.</p>
+      <div id="loginForms">
+        <form id="passwordForm">
+          <label>Current password<input name="current" type="password" required autocomplete="current-password"></label>
+          <label>New password, at least 8 characters<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+          <button class="btn">Change password</button>
+        </form>
+        <form id="emailForm">
+          <label>Current password<input name="current" type="password" required autocomplete="current-password"></label>
+          <label>New email<input name="email" type="email" required autocomplete="email"></label>
+          <button class="btn">Change email</button>
+        </form>
+      </div>
     </section>
   </div>
   <p id="msg" role="status"></p>

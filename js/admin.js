@@ -173,6 +173,30 @@ $("settingsForm").onsubmit = async e => {
   s.expiry_hours = Number(s.expiry_hours);
   try { await api.saveSettings(s); say("Settings saved"); } catch (err) { say(err.message); }
 };
+const submit = (id, run) => $(id).onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target;
+  try { await run(Object.fromEntries(new FormData(form))); form.reset(); } catch (err) { say(err.message); }
+};
+submit("passwordForm", async f => { await api.changeLogin(f.current, { password: f.password }); say("Password changed"); });
+submit("emailForm", async f => {
+  await api.changeLogin(f.current, { email: f.email });
+  say("Check your email to confirm the change");
+});
+submit("recover", async f => {
+  await api.setPassword(f.password);
+  $("recover").hidden = true; say("Password saved");
+  if (await api.session()) await start();
+});
+$("forgot").onclick = async () => {
+  const email = $("login").email.value.trim();
+  if (!email) return say("Enter your email first");
+  try { await api.sendReset(email); say("If that email has an account, a reset link is on its way"); }
+  catch (err) { say(err.message); }
+};
+$("loginDemo").hidden = !api.demo;
+$("loginForms").hidden = api.demo;
+api.onRecovery?.(() => { $("login").hidden = true; $("panel").hidden = true; $("recover").hidden = false; });
 for (const tab of document.querySelectorAll("[data-tab]")) tab.onclick = () => {
   for (const t of document.querySelectorAll("[data-tab]")) {
     t.setAttribute("aria-pressed", t === tab);

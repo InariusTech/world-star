@@ -37,6 +37,7 @@ With `js/config.js` left empty the site runs in demo mode and keeps data in the 
    ```
 5. Add the project URL and publishable key to `js/config.js`.
 6. Deploy the folder to a static host.
+7. In Supabase, under Authentication and URL configuration, set the site URL and add `/admin.html` as a redirect URL. Password reset links need this.
 
 ## Security
 
