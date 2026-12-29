@@ -24,7 +24,7 @@ HTML, CSS, JavaScript and Supabase (Postgres, Auth, Storage).
 python3 -m http.server 8000
 ```
 
-With `js/config.js` left empty the site runs in demo mode and keeps data in the browser.
+With the values in `js/config.js` left empty, the site runs in demo mode and keeps data in the browser.
 
 ## Go live
 
