@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WRLD STAR | Premium streetwear</title>
+<meta name="description" content="Premium streetwear and identity. Shop the latest WRLD STAR collection.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a href="#" class="brand">Wrld Star</a>
+  <nav><a href="#shop">Shop</a><a href="#looks">Looks</a></nav>
+  <button type="button" id="openBag">Bag (<span id="count">0</span>)</button>
+</header>
+<main>
+  <section class="hero">
+    <img src="img/logo.webp" alt="WRLD STAR graffiti logo">
+    <h1>Premium streetwear &amp; identity</h1>
+    <a class="btn" href="#shop">Shop the latest collection</a>
+  </section>
+  <section id="shop">
+    <h2>The collection</h2>
+    <div class="grid" id="products"></div>
+  </section>
+  <section id="looks">
+    <h2>Worn by the gang</h2>
+    <div class="looks">
+      <img src="img/look-boys.webp" alt="Two models with WSTR and Wrld Star tees" loading="lazy">
+      <img src="img/look-duo.webp" alt="Two models in WSTR baby tees" loading="lazy">
+      <img src="img/look-seated.webp" alt="Model seated in pink Wrld Star tee" loading="lazy">
+      <img src="img/look-arm.webp" alt="Model in black WSTR baby tee" loading="lazy">
+      <img src="img/look-black.webp" alt="Model in black WSTR tee" loading="lazy">
+      <img src="img/look-wall.webp" alt="Model in white WSTR baby tee" loading="lazy">
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Questions? <a id="wa" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
+  <p><a href="https://www.tiktok.com/@wrldstar001" target="_blank" rel="noopener">TikTok @wrldstar001</a></p>
+</footer>
+
+<dialog id="bag" aria-labelledby="bagTitle">
+  <div class="head"><h2 id="bagTitle">Your bag</h2><button type="button" id="closeBag">Close</button></div>
+  <ul id="items"></ul>
+  <p id="total"></p>
+  <form id="order">
+    <label>Full name<input name="name" required autocomplete="name"></label>
+    <label>Phone number<input name="phone" type="tel" required autocomplete="tel"></label>
+    <label>Delivery address<textarea name="address" required rows="3" autocomplete="street-address"></textarea></label>
+    <p class="error" id="orderError" role="alert"></p>
+    <button class="btn">Continue to payment</button>
+  </form>
+  <div id="pay" hidden></div>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/loader.js"></script>
+</body>
+</html>
