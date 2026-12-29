@@ -14,50 +14,90 @@ const button = (text, run) => {
   return b;
 };
 
+let filter = "";
+const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+const bySize = ([a], [b]) => SIZES.indexOf(a) - SIZES.indexOf(b);
+const node = (tag, className, textContent) => el(tag, { className, ...(textContent != null && { textContent }) });
+
 function drawOrders() {
   const count = s => orders.filter(o => o.status === s).length;
   const earned = orders.filter(o => ["paid", "delivered"].includes(o.status)).reduce((t, o) => t + o.total, 0);
-  $("stats").textContent = `${count("pending")} pending. ${count("paid")} to deliver. ${money(earned)} received.`;
-  const list = orders.filter(o => !$("filter").value || o.status === $("filter").value);
+  $("stats").replaceChildren(...[["Waiting for payment", count("pending")], ["To deliver", count("paid")],
+    ["Money received", money(earned), "money"]].map(([label, value, extra = ""]) => {
+    const s = node("div", `stat ${extra}`);
+    s.append(node("b", "", value), node("span", "", label));
+    return s;
+  }));
+  $("filter").replaceChildren(...["", "pending", "paid", "delivered", "expired", "cancelled"].map(s => {
+    const b = el("button", { type: "button", textContent: s || "all", ariaPressed: String(filter === s) });
+    b.onclick = () => { filter = s; drawOrders(); };
+    return b;
+  }));
+  const list = orders.filter(o => !filter || o.status === filter);
   $("orderList").replaceChildren(...list.map(o => {
-    const box = el("article", { className: "card" });
-    const line = (textContent, tag = "p") => box.append(el(tag, { textContent }));
-    line(`${o.ref}: ${o.status}`, "h3");
-    line(`${money(o.total)}. ${new Date(o.created_at).toLocaleString("en-NG")}`);
-    for (const i of o.items) line(`${i.qty} x ${i.name}, ${i.colour}, ${i.size}`);
-    line(`${o.customer}, ${o.phone}, ${o.address}`);
-    if (o.sender) line(`Says they paid from: ${o.sender}`);
-    const row = el("div", { className: "actions" });
+    const box = node("article", "card");
+    const top = node("div", "row"), sum = node("div", "row"), items = node("div", "items");
+    top.append(node("h3", "", o.ref), node("span", `pill ${o.status}`, o.status));
+    sum.append(node("span", "total", money(o.total)),
+      node("span", "hint", new Date(o.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })));
+    for (const i of o.items) items.append(node("p", "", `${i.qty} x ${i.name}, ${i.colour}, ${i.size}`));
+    const who = node("div");
+    who.append(node("p", "", o.customer), node("p", "hint", `${o.phone}. ${o.address}`));
+    box.append(top, sum, items, who);
+    if (o.sender) box.append(node("p", "sender", `Says they paid from: ${o.sender}`));
+    const row = node("div", "actions");
     const set = (status, code) => async () => { await api.setStatus(o.id, status, code); await refresh(); say(`${o.ref} marked ${status}`); };
-    if (["pending", "expired"].includes(o.status)) row.append(button("Mark paid", async () => {
-      if (confirm(`Have you seen ${money(o.total)} in your bank app? Do not trust screenshots or SMS alerts.`)) await set("paid")();
-    }));
+    if (["pending", "expired"].includes(o.status)) {
+      const paid = button("Mark paid", async () => {
+        if (confirm(`Have you seen ${money(o.total)} in your bank app? Do not trust screenshots or SMS alerts.`)) await set("paid")();
+      });
+      paid.className = "primary";
+      row.append(paid);
+    }
     if (o.status === "paid") {
       const code = el("input", { placeholder: "Delivery code", inputMode: "numeric", maxLength: 4, ariaLabel: "Delivery code" });
-      row.append(code, button("Mark delivered", () => set("delivered", code.value.trim())()));
+      const done = button("Mark delivered", () => set("delivered", code.value.trim())());
+      done.className = "primary";
+      row.append(code, done);
     }
-    if (["pending", "paid", "expired"].includes(o.status)) row.append(button("Cancel order", async () => {
-      if (confirm(`Cancel ${o.ref}?`)) await set("cancelled")();
-    }));
+    const phone = o.phone.replace(/\D/g, "").replace(/^0/, "234");
+    row.append(el("a", { className: "btn", textContent: "WhatsApp", href: `https://wa.me/${phone}`, target: "_blank", rel: "noopener" }));
+    if (["pending", "paid", "expired"].includes(o.status)) {
+      const cancel = button("Cancel", async () => { if (confirm(`Cancel ${o.ref}?`)) await set("cancelled")(); });
+      cancel.className = "danger";
+      row.append(cancel);
+    }
     box.append(row);
     return box;
   }));
-  if (!list.length) $("orderList").append(el("p", { textContent: "No orders here yet." }));
+  if (!list.length) $("orderList").append(node("p", "empty", filter ? `No ${filter} orders.` : "No orders yet. They show here when a customer checks out."));
 }
 
 function drawProducts() {
   $("productList").replaceChildren(...products.map(p => {
-    const box = el("article", { className: "card" });
+    const box = node("article", "card");
     const total = p.colours.reduce((t, c) => t + Object.values(c.stock).reduce((a, b) => a + b, 0), 0);
-    box.append(el("h3", { textContent: p.name }),
-      el("p", { textContent: `${money(p.price)}. ${total} in stock. ${p.active ? "Showing" : "Hidden"}.` }));
-    for (const c of p.colours) box.append(el("p", { textContent:
-      `${c.colour}: ${Object.entries(c.stock).map(([s, n]) => `${s} ${n}`).join(", ")}` }));
-    const row = el("div", { className: "actions" });
-    row.append(button("Edit", async () => edit(p)), button("Delete", async () => {
+    const head = node("div", "product"), info = node("div");
+    info.append(node("h3", "", p.name), node("p", "total", money(p.price)),
+      node("p", "hint", `${total} in stock. ${p.active ? "Showing in shop" : "Hidden"}`));
+    head.append(el("img", { src: p.colours[0]?.image || "", alt: "" }), info);
+    box.append(head);
+    for (const c of p.colours) {
+      const line = node("div", "colour"), dot = node("span", "dot");
+      dot.style.background = c.hex; dot.title = c.colour;
+      line.append(dot);
+      for (const [s, n] of Object.entries(c.stock).sort(bySize)) line.append(node("span", n ? "chip" : "chip out", `${s} ${n}`));
+      box.append(line);
+    }
+    const row = node("div", "actions");
+    const change = button("Edit and add stock", async () => edit(p));
+    change.className = "primary";
+    const remove = button("Delete", async () => {
       if (!confirm(`Delete ${p.name}? To keep it for later, hide it instead.`)) return;
       await api.deleteProduct(p.id); await refresh();
-    }));
+    });
+    remove.className = "danger";
+    row.append(change, remove);
     box.append(row);
     return box;
   }));
@@ -118,7 +158,8 @@ function edit(p) {
   f.fit.value = p?.fit || "";
   f.price.value = p?.price || "";
   f.active.checked = p?.active ?? true;
-  f.sizes.value = [...new Set(p?.colours.flatMap(c => Object.keys(c.stock)) || ["S", "M", "L", "XL"])].join(", ");
+  f.sizes.value = [...new Set(p?.colours.flatMap(c => Object.keys(c.stock)) || ["S", "M", "L", "XL"])]
+    .sort((a, b) => SIZES.indexOf(a) - SIZES.indexOf(b)).join(", ");
   $("colours").replaceChildren();
   $("editError").textContent = "";
   (p?.colours || [{ colour: "", hex: "#111111", image: "", stock: {} }]).forEach(colourRow);
@@ -203,7 +244,6 @@ for (const tab of document.querySelectorAll("[data-tab]")) tab.onclick = () => {
     $(t.dataset.tab).hidden = t !== tab;
   }
 };
-$("filter").onchange = drawOrders;
 $("newProduct").onclick = () => edit(null);
 $("addColour").onclick = () => colourRow({ colour: "", hex: "#111111", image: "", stock: {} });
 $("cancelEdit").onclick = () => $("editor").close();
