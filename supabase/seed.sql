@@ -1,0 +1,20 @@
+-- Starting products. Stock begins at 0 until it is counted in the admin page.
+insert into products (id,name,fit,price) values ('00000000-0000-0000-0000-000000000001','Wrld Star face tee','Men''s oversized',25000);
+insert into product_colours values ('00000000-0000-0000-0000-000000000001','black','#111111','img/face-black.webp',0);
+insert into product_colours values ('00000000-0000-0000-0000-000000000001','white','#ffffff','img/face-white.webp',1);
+insert into product_colours values ('00000000-0000-0000-0000-000000000001','pink','#ff6fc4','img/face-pink.webp',2);
+insert into product_colours values ('00000000-0000-0000-0000-000000000001','red','#cc0d12','img/face-red.webp',3);
+insert into product_colours values ('00000000-0000-0000-0000-000000000001','yellow','#ffd92e','img/face-yellow.webp',4);
+insert into variants (product_id,colour,size) select '00000000-0000-0000-0000-000000000001', colour, unnest(array['S','M','L','XL']) from product_colours where product_id='00000000-0000-0000-0000-000000000001';
+insert into products (id,name,fit,price) values ('00000000-0000-0000-0000-000000000002','WSTR drip tee','Men''s oversized',25000);
+insert into product_colours values ('00000000-0000-0000-0000-000000000002','pink','#ff6fc4','img/drip-pink.webp',0);
+insert into product_colours values ('00000000-0000-0000-0000-000000000002','black','#111111','img/drip-black.webp',1);
+insert into product_colours values ('00000000-0000-0000-0000-000000000002','white','#ffffff','img/drip-white.webp',2);
+insert into product_colours values ('00000000-0000-0000-0000-000000000002','red','#cc0d12','img/drip-red.webp',3);
+insert into product_colours values ('00000000-0000-0000-0000-000000000002','yellow','#ffd92e','img/drip-yellow.webp',4);
+insert into variants (product_id,colour,size) select '00000000-0000-0000-0000-000000000002', colour, unnest(array['S','M','L','XL']) from product_colours where product_id='00000000-0000-0000-0000-000000000002';
+insert into products (id,name,fit,price) values ('00000000-0000-0000-0000-000000000003','WSTR baby tee','Women''s fitted',15000);
+insert into product_colours values ('00000000-0000-0000-0000-000000000003','black','#111111','img/fit-black.webp',0);
+insert into product_colours values ('00000000-0000-0000-0000-000000000003','pink','#ff6fc4','img/fit-pink.webp',1);
+insert into product_colours values ('00000000-0000-0000-0000-000000000003','white','#ffffff','img/fit-white.webp',2);
+insert into variants (product_id,colour,size) select '00000000-0000-0000-0000-000000000003', colour, unnest(array['S','M','L','XL']) from product_colours where product_id='00000000-0000-0000-0000-000000000003';
